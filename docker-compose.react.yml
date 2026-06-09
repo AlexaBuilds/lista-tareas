@@ -1,0 +1,19 @@
+version: '3.8'
+services:
+  react_dev_tareas:
+    image: node:24-alpine
+    container_name: react_dev_tareas
+    ports:
+      - "5176:5176"
+    volumes:
+      - .:/app/lista-tareas
+      - /app/lista-tareas/node_modules
+    working_dir: /app/lista-tareas
+    command: sh -c "npm ci --prefer-offline --no-audit --progress=false && npm run dev -- --host --port 5176"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:5176/lista-tareas/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    tty: true
